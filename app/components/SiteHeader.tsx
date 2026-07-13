@@ -27,23 +27,20 @@ const navItems = [
 export default function SiteHeader() {
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [openForPath, setOpenForPath] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
+  const menuOpen = openForPath === pathname;
 
   useEffect(() => {
     if (!menuOpen) return;
 
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") setOpenForPath(null);
     };
 
     const closeOnOutsideClick = (event: PointerEvent) => {
       if (!headerRef.current?.contains(event.target as Node)) {
-        setMenuOpen(false);
+        setOpenForPath(null);
       }
     };
 
@@ -98,7 +95,7 @@ export default function SiteHeader() {
 
         <button
           type="button"
-          onClick={() => setMenuOpen((value) => !value)}
+          onClick={() => setOpenForPath(menuOpen ? null : pathname)}
           className="relative z-30 flex h-10 w-10 items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 md:hidden"
           aria-label={menuOpen ? "关闭菜单" : "打开菜单"}
           aria-expanded={menuOpen}
@@ -142,6 +139,7 @@ export default function SiteHeader() {
                   <Link
                     key={item.href}
                     href={item.href}
+                    onClick={() => setOpenForPath(null)}
                     aria-current={isActive ? "page" : undefined}
                     className={`rounded-xl px-4 py-3 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
                       isActive
