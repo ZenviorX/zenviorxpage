@@ -2,21 +2,24 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 7rem;
 }
 
 :root {
-  --glass-bg: rgba(255, 255, 255, 0.18);
-  --glass-bg-strong: rgba(255, 255, 255, 0.24);
-  --glass-border: rgba(255, 255, 255, 0.32);
-  --glass-highlight: rgba(255, 255, 255, 0.62);
-  --glass-shadow: rgba(15, 23, 42, 0.16);
+  --glass-bg: rgba(255, 255, 255, 0.22);
+  --glass-bg-strong: rgba(255, 255, 255, 0.3);
+  --glass-border: rgba(255, 255, 255, 0.38);
+  --glass-highlight: rgba(255, 255, 255, 0.7);
+  --glass-shadow: rgba(15, 23, 42, 0.14);
 }
 
 body {
   margin: 0;
+  min-height: 100vh;
   color: #27272a;
   font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   background: #dfe7f1;
+  text-rendering: optimizeLegibility;
 }
 
 * {
@@ -28,7 +31,24 @@ a {
   text-decoration: none;
 }
 
-/* 全站背景 */
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  transform: translateY(-160%);
+  border-radius: 0.75rem;
+  background: #0369a1;
+  padding: 0.75rem 1rem;
+  color: white;
+  font-weight: 700;
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
 .site-bg {
   position: fixed;
   inset: 0;
@@ -40,9 +60,9 @@ a {
   position: absolute;
   inset: -24px;
   background-image: url("/images/starry-bg.jpg");
-  background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  background-size: cover;
   filter: blur(8px) brightness(0.78) saturate(1.08);
   transform: scale(1.06);
 }
@@ -51,53 +71,54 @@ a {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(
-      180deg,
-      rgba(233, 239, 247, 0.34) 0%,
-      rgba(231, 237, 246, 0.46) 40%,
-      rgba(228, 235, 244, 0.58) 100%
-    ),
-    radial-gradient(
-      circle at top left,
-      rgba(255, 255, 255, 0.14),
-      transparent 28%
-    ),
-    radial-gradient(
-      circle at 78% 18%,
-      rgba(255, 255, 255, 0.1),
-      transparent 24%
-    );
+    linear-gradient(180deg, rgba(233, 239, 247, 0.38) 0%, rgba(231, 237, 246, 0.5) 40%, rgba(228, 235, 244, 0.64) 100%),
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.16), transparent 28%),
+    radial-gradient(circle at 78% 18%, rgba(255, 255, 255, 0.12), transparent 24%);
 }
 
-/* 玻璃面板 */
 .glass-panel-light {
   background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
   border: 1px solid var(--glass-border);
-  border-radius: 18px;
-  padding: 20px;
-  box-shadow:
-    0 14px 32px var(--glass-shadow),
-    inset 0 1px 0 var(--glass-highlight);
+  box-shadow: 0 14px 32px var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
 }
 
 .glass-panel-strong {
   background: var(--glass-bg-strong);
-  backdrop-filter: blur(24px) saturate(150%);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  box-shadow:
-    0 16px 36px rgba(15, 23, 42, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  border-color: rgba(255, 255, 255, 0.44);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
 }
 
-/* 首屏标题 */
 .hero-title {
-  font-size: 2.0rem;
+  font-size: 2rem;
   line-height: 1.08;
   font-weight: 700;
   color: #111827;
+}
+
+.hero-title-accent {
+  color: #0284c7;
+}
+
+.status-dots span {
+  animation: status-dot 1.2s infinite;
+  opacity: 0.2;
+}
+
+.status-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.status-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes status-dot {
+  0%, 20%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
 }
 
 @media (min-width: 720px) {
@@ -106,55 +127,40 @@ a {
   }
 }
 
-.hero-title-accent {
-  color: #0284c7;
+@media (max-width: 767px) {
+  .glass-panel-light,
+  .glass-panel-strong {
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+  }
+
+  .site-bg-image {
+    filter: blur(5px) brightness(0.8) saturate(1.02);
+  }
 }
 
-/* 导航 */
-nav a {
-  font-weight: 600;
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-panel-light,
+  .glass-panel-strong {
+    background: rgba(248, 250, 252, 0.9);
+  }
 }
 
-/* 状态栏 */
-.status-wrap {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.18),
-    rgba(255, 255, 255, 0.1)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  box-shadow:
-    0 12px 28px rgba(15, 23, 42, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.62);
-}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 
-.status-time {
-  background: linear-gradient(180deg, #101726 0%, #09111d 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 
-.status-main {
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 14px;
-  padding: 10px 16px;
-  background: rgba(255, 255, 255, 0.26);
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  color: #475569;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-}
-
-.status-icp {
-  display: inline-flex;
-  align-items: center;
-  padding: 10px 6px 10px 10px;
-  color: #475569;
-  font-weight: 600;
+  .status-dots span {
+    opacity: 1;
+  }
 }
