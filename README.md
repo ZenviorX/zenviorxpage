@@ -1,13 +1,12 @@
-# ZenviorX Personal Site
+# ZenviorX Photo Wall
 
-ZenviorX 的个人主页，用于展示网络安全学习、课程实验、开源项目与摄影作品。
+ZenviorX 的个人摄影展示空间。站点只保留首页、影集和单张作品详情，让视觉内容成为核心。
 
 ## 技术栈
 
 - **框架：** Next.js 16 + React 19
 - **语言：** TypeScript 5
 - **样式：** Tailwind CSS 4
-- **动画：** Framer Motion
 - **部署：** Cloudflare Pages（Next.js 静态导出）
 
 ## 本地运行
@@ -33,24 +32,24 @@ npm run typecheck
 
 ## 页面
 
-- `/` — 个人介绍、精选方向与项目入口
-- `/study/` — 学习方向与课程实验归档
-- `/projects/` — 公开项目展示
-- `/walkway/` — 摄影相册与时间线
-- `/walkway/[id]/` — 相册详情页
+- `/` — 摄影主页与精选画面
+- `/walkway/` — 完整照片展示墙
+- `/walkway/[id]/` — 单张作品详情
 
-## 环境变量
+## 正式域名
 
-生产环境建议在 Cloudflare Pages 中配置：
+站点默认 SEO 地址为：
 
 ```text
-NEXT_PUBLIC_SITE_URL=https://你的正式域名
+https://zenviorx.top
 ```
 
-未配置时，站点会使用 `https://zenviorxpage.pages.dev` 作为 SEO 地址回退值。
+Cloudflare Pages 生产环境也可显式配置：
+
+```text
+NEXT_PUBLIC_SITE_URL=https://zenviorx.top
+```
 
 ## 部署
 
-`.github/workflows/deploy.yml` 会在 Pull Request 中执行 ESLint、TypeScript 检查和静态构建；合并到 `main` 后，再部署到 Cloudflare Pages 项目 `zenviorxpage`。
-
-部署前会在 CI 环境中压缩 JPEG 图片，以降低线上图片体积，同时保留仓库内的原始摄影文件。
+`.github/workflows/deploy.yml` 会在 Pull Request 中执行 ESLint、TypeScript 检查和静态构建；合并到 `main` 后部署到 Cloudflare Pages 项目 `zenviorxpage`。

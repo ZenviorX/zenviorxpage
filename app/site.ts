@@ -1,10 +1,8 @@
-const fallbackSiteUrl = "https://zenviorxpage.pages.dev";
+const fallbackSiteUrl = "https://zenviorx.top";
 
 export const siteConfig = {
   name: "ZenviorX",
-  title: "ZenviorX｜网络安全、项目与摄影",
-  description: "山东大学本科生的个人主页，记录网络安全学习、课程实验、开源项目与摄影作品。",
+  title: "ZenviorX｜光影收藏",
+  description: "一个安静的个人摄影展示空间，收藏日常里值得停留的光、颜色与片刻。",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? fallbackSiteUrl).replace(/\/$/, ""),
-  githubUrl: "https://github.com/ZenviorX",
-  email: "15832812380@163.com",
 };
