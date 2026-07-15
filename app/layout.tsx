@@ -24,8 +24,8 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/starry-bg.jpg",
-        alt: "ZenviorX 个人主页",
+        url: "/images/gallery1.jpg",
+        alt: "ZenviorX 光影收藏",
       },
     ],
   },
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteConfig.title,
     description: siteConfig.description,
-    images: ["/images/starry-bg.jpg"],
+    images: ["/images/gallery1.jpg"],
   },
   icons: {
     icon: "/icon/heart.svg",
@@ -43,8 +43,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  colorScheme: "light",
-  themeColor: "#dfe7f1",
+  colorScheme: "dark",
+  themeColor: "#080b10",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -55,13 +55,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           跳到主要内容
         </a>
 
-        <div className="site-bg" aria-hidden="true">
-          <div className="site-bg-image" />
-          <div className="site-bg-overlay" />
+        <div className="ambient-bg" aria-hidden="true">
+          <span className="ambient-orb ambient-orb-one" />
+          <span className="ambient-orb ambient-orb-two" />
         </div>
+        <div className="site-grain" aria-hidden="true" />
 
-        <div className="relative z-10 min-h-screen text-zinc-800">
-          <div className="mx-auto max-w-6xl px-5 pb-10 pt-6 md:px-8">
+        <div className="relative z-10 min-h-screen">
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
             <SiteHeader />
             <main id="main-content">{children}</main>
             <SiteFooter />

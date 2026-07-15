@@ -2,73 +2,107 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getWalkwayAlbum, walkwayAlbums } from "../../components/lightWalkwayData";
+import { galleryItems, getGalleryItem } from "../../components/lightWalkwayData";
+
+export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return walkwayAlbums.map((album) => ({ id: album.id }));
+  return galleryItems.map((item) => ({ id: item.id }));
 }
 
-type AlbumPageProps = {
+type PhotoPageProps = {
   params: Promise<{ id: string }>;
 };
 
-export async function generateMetadata({ params }: AlbumPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: PhotoPageProps): Promise<Metadata> {
   const { id } = await params;
-  const album = getWalkwayAlbum(id);
+  const item = getGalleryItem(id);
 
-  if (!album) return { title: "相册未找到" };
+  if (!item) return { title: "照片未找到" };
 
   return {
-    title: album.title,
-    description: album.desc,
-    alternates: { canonical: `/walkway/${album.id}/` },
+    title: item.title,
+    description: item.note,
+    alternates: { canonical: `/walkway/${item.id}/` },
     openGraph: {
-      title: album.title,
-      description: album.desc,
-      images: [{ url: album.cover.src, alt: album.cover.alt }],
+      title: item.title,
+      description: item.note,
+      images: [{ url: item.photo.src, alt: item.photo.alt }],
     },
   };
 }
 
-export default async function AlbumPage({ params }: AlbumPageProps) {
+export default async function PhotoPage({ params }: PhotoPageProps) {
   const { id } = await params;
-  const album = getWalkwayAlbum(id);
-  if (!album) notFound();
+  const item = getGalleryItem(id);
+  if (!item) notFound();
+
+  const currentIndex = galleryItems.findIndex((entry) => entry.id === item.id);
+  const previous = galleryItems[(currentIndex - 1 + galleryItems.length) % galleryItems.length];
+  const next = galleryItems[(currentIndex + 1) % galleryItems.length];
 
   return (
-    <article>
-      <Link href="/walkway" className="inline-flex rounded-lg text-sm font-semibold text-sky-700 hover:text-sky-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600">
-        ← 返回光影栈道
-      </Link>
-
-      <header className="mt-7 max-w-4xl">
-        <p className="text-sm uppercase tracking-[0.28em] text-zinc-500">{album.subtitle}</p>
-        <h1 className="mt-3 text-4xl font-bold text-zinc-950 md:text-6xl">{album.title}</h1>
-        <div className="mt-5 flex flex-wrap gap-3 text-sm text-zinc-600">
-          <span className="rounded-full bg-white/65 px-3 py-1">{album.date}</span>
-          <span className="rounded-full bg-white/65 px-3 py-1">{album.location ?? "未标注地点"}</span>
-          <span className="rounded-full bg-white/65 px-3 py-1">{album.photos.length} 张照片</span>
-        </div>
-        <p className="mt-6 text-base leading-8 text-zinc-700 md:text-lg">{album.desc}</p>
-      </header>
-
-      <div className="mt-10 grid gap-8">
-        {album.photos.map((photo, index) => (
-          <figure key={`${photo.src}-${index}`} className="glass-panel-light glass-panel-strong overflow-hidden rounded-[28px] p-3 md:p-4">
-            <a href={photo.src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600" aria-label={`在新窗口查看原图：${photo.alt}`}>
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                width={photo.width}
-                height={photo.height}
-                sizes="(max-width: 1200px) 100vw, 1100px"
-                className="h-auto w-full object-cover transition duration-500 hover:scale-[1.01]"
-              />
-            </a>
-            {photo.caption && <figcaption className="px-2 pb-2 pt-4 text-sm leading-7 text-zinc-600">{photo.caption}</figcaption>}
-          </figure>
-        ))}
+    <article className="pt-5 sm:pt-10">
+      <div className="mb-8 flex items-center justify-between gap-4">
+        <Link
+          href="/walkway"
+          className="inline-flex items-center gap-3 rounded-full border border-white/12 px-4 py-2 text-xs tracking-[0.12em] text-white/55 transition hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+        >
+          ← 返回影集
+        </Link>
+        <span className="text-[10px] uppercase tracking-[0.3em] text-white/28">Frame {item.number}</span>
       </div>
+
+      <figure>
+        <a
+          href={item.photo.src}
+          target="_blank"
+          rel="noreferrer"
+          className="viewer-frame group block overflow-hidden rounded-[26px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 sm:rounded-[40px]"
+          aria-label={`在新窗口查看原图：${item.title}`}
+        >
+          <Image
+            src={item.photo.src}
+            alt={item.photo.alt}
+            width={item.photo.width}
+            height={item.photo.height}
+            priority
+            sizes="100vw"
+            className="h-auto w-full transition duration-700 group-hover:scale-[1.01]"
+          />
+        </a>
+
+        <figcaption className="grid gap-8 py-10 sm:py-14 lg:grid-cols-[0.34fr_0.66fr] lg:gap-16">
+          <div>
+            <p className="editorial-kicker">{item.subtitle}</p>
+            <h1 className="mt-4 font-serif-cn text-5xl text-white sm:text-7xl">{item.title}</h1>
+          </div>
+          <p className="max-w-2xl text-base leading-8 text-white/52 sm:text-lg sm:leading-9">{item.note}</p>
+        </figcaption>
+      </figure>
+
+      <nav aria-label="相邻照片" className="grid gap-4 border-t border-white/10 pt-8 sm:grid-cols-2 sm:gap-6">
+        <Link
+          href={`/walkway/${previous.id}`}
+          className="group rounded-[24px] border border-white/10 p-5 transition hover:border-white/25 hover:bg-white/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:p-7"
+        >
+          <span className="text-[10px] uppercase tracking-[0.28em] text-white/30">Previous</span>
+          <span className="mt-3 flex items-center justify-between font-serif-cn text-2xl text-white/75 group-hover:text-white">
+            <span>← {previous.title}</span>
+            <span className="text-xs font-sans text-white/25">{previous.number}</span>
+          </span>
+        </Link>
+        <Link
+          href={`/walkway/${next.id}`}
+          className="group rounded-[24px] border border-white/10 p-5 text-right transition hover:border-white/25 hover:bg-white/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:p-7"
+        >
+          <span className="text-[10px] uppercase tracking-[0.28em] text-white/30">Next</span>
+          <span className="mt-3 flex items-center justify-between font-serif-cn text-2xl text-white/75 group-hover:text-white">
+            <span className="text-xs font-sans text-white/25">{next.number}</span>
+            <span>{next.title} →</span>
+          </span>
+        </Link>
+      </nav>
     </article>
   );
 }
