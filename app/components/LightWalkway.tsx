@@ -10,6 +10,10 @@ const galleryLayouts = [
   "lg:col-span-12 aspect-[16/9]",
 ];
 
+function getGalleryLayout(index: number): string {
+  return galleryLayouts[index % galleryLayouts.length];
+}
+
 export default function LightWalkway() {
   return (
     <section>
@@ -34,7 +38,7 @@ export default function LightWalkway() {
 
       <div className="grid gap-5 lg:grid-cols-12 lg:gap-6">
         {galleryItems.map((item, index) => (
-          <article key={item.id} className={galleryLayouts[index]}>
+          <article key={item.id} className={getGalleryLayout(index)}>
             <Link
               href={`/walkway/${item.id}`}
               className="photo-card group relative block h-full min-h-[320px] overflow-hidden rounded-[26px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 sm:rounded-[34px]"
@@ -61,7 +65,10 @@ export default function LightWalkway() {
                     <h2 className="font-serif-cn text-3xl text-white sm:text-4xl">{item.title}</h2>
                     <p className="mt-3 max-w-lg text-xs leading-6 text-white/58 sm:text-sm sm:leading-7">{item.note}</p>
                   </div>
-                  <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/10 text-white backdrop-blur-md transition duration-300 group-hover:bg-white group-hover:text-zinc-950 sm:flex" aria-hidden="true">
+                  <span
+                    className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/10 text-white backdrop-blur-md transition duration-300 group-hover:bg-white group-hover:text-zinc-950 sm:flex"
+                    aria-hidden="true"
+                  >
                     ↗
                   </span>
                 </div>

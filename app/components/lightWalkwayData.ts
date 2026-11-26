@@ -76,8 +76,8 @@ export const galleryItems: GalleryItem[] = [
     photo: {
       src: "/images/gallery5.jpg",
       alt: "摄影作品《转角》",
-      width: 1600,
-      height: 1067,
+      width: 1067,
+      height: 1600,
     },
   },
 ];

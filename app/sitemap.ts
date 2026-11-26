@@ -1,15 +1,32 @@
 import type { MetadataRoute } from "next";
+import { getPostSummaries } from "@/lib/posts";
 import { galleryItems } from "./components/lightWalkwayData";
 import { siteConfig } from "./site";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/walkway/", ...galleryItems.map((item) => `/walkway/${item.id}/`)];
+  const posts = getPostSummaries();
 
-  return routes.map((route) => ({
-    url: `${siteConfig.url}${route}`,
-    changeFrequency: route === "" ? "monthly" : "yearly",
-    priority: route === "" ? 1 : route === "/walkway/" ? 0.9 : 0.7,
+  const staticRoutes: MetadataRoute.Sitemap = [
+    { url: `${siteConfig.url}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${siteConfig.url}/blog/`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteConfig.url}/walkway/`, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${siteConfig.url}/about/`, changeFrequency: "monthly", priority: 0.7 },
+  ];
+
+  const postRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
+    url: `${siteConfig.url}/blog/${post.slug}/`,
+    lastModified: new Date(post.date),
+    changeFrequency: "monthly",
+    priority: 0.8,
   }));
+
+  const galleryRoutes: MetadataRoute.Sitemap = galleryItems.map((item) => ({
+    url: `${siteConfig.url}/walkway/${item.id}/`,
+    changeFrequency: "yearly",
+    priority: 0.65,
+  }));
+
+  return [...staticRoutes, ...postRoutes, ...galleryRoutes];
 }
