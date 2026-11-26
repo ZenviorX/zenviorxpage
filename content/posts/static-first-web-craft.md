@@ -2,7 +2,7 @@
 title: 为什么个人博客依然适合纯静态导出
 date: 2026-09-08
 summary: 用 Next.js Static Export 搭配 Markdown 文件和边缘静态托管，换取极低运维成本与高可用性。
-category: 工程
+category: 技术笔记
 tags: [Next.js, 静态站点, 架构]
 cover: /images/gallery3.jpg
 featured: true

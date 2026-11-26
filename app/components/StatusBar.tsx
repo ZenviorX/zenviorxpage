@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { siteConfig } from "../site";
 
@@ -26,14 +27,19 @@ function getUptimeParts(startDate: Date, now: Date) {
   };
 }
 
-const statusItems = [
-  { label: "博客文章", value: "已上线" },
-  { label: "建设时间轴", value: "已收录" },
-  { label: "光影栈道", value: "已归档" },
-  { label: "订阅 RSS", value: "已就绪" },
-];
+type StatusBarProps = {
+  postCount?: number;
+  albumCount?: number;
+  milestoneCount?: number;
+  latestDate?: string;
+};
 
-export default function StatusBar() {
+export default function StatusBar({
+  postCount = 5,
+  albumCount = 5,
+  milestoneCount = 7,
+  latestDate = "2026.11.26",
+}: StatusBarProps) {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -46,6 +52,13 @@ export default function StatusBar() {
   }, []);
 
   const uptime = now ? getUptimeParts(SITE_START_DATE, now) : null;
+
+  const statusItems = [
+    { label: "文章归档", value: `${postCount} 篇`, href: "/blog" },
+    { label: "光影栈道", value: `${albumCount} 组`, href: "/walkway" },
+    { label: "建设节点", value: `${milestoneCount} 个`, href: "/timeline" },
+    { label: "最近更新", value: latestDate, href: "/blog" },
+  ];
 
   return (
     <section className="overflow-hidden rounded-[18px] border border-white/70 bg-white/58 shadow-[0_8px_22px_rgba(15,23,42,0.06)] backdrop-blur-[10px]">
@@ -61,9 +74,12 @@ export default function StatusBar() {
         </div>
 
         <div className="border-t border-white/60 px-4 py-3 lg:border-l lg:border-t-0">
-          <div className="inline-flex items-center gap-2 rounded-full bg-rose-100 px-3 py-1 text-[0.82rem] font-semibold text-zinc-700">
-            <Image src="/icon/heart.svg" alt="" width={16} height={16} className="animate-pulse" />
-            <span>建站计时</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-2 rounded-full bg-rose-100 px-3 py-1 text-[0.82rem] font-semibold text-zinc-700">
+              <Image src="/icon/heart.svg" alt="" width={16} height={16} className="animate-pulse" />
+              <span>建站计时</span>
+            </div>
+            <span className="text-[10px] font-mono tracking-[0.16em] text-zinc-400">SINCE 2026-04-19</span>
           </div>
 
           <div className="mt-2.5 text-[1rem] font-bold text-sky-700 md:text-[1.06rem]">
@@ -71,33 +87,27 @@ export default function StatusBar() {
               ? `${uptime.days} 天 ${uptime.hours} 小时 ${uptime.minutes} 分 ${uptime.seconds} 秒`
               : "正在计算…"}
           </div>
-
-          <div className="mt-2 text-[11px] uppercase tracking-[0.22em] text-zinc-400">
-            SINCE 2026-04-19
-          </div>
         </div>
 
         <div className="border-t border-white/60 px-4 py-3 lg:border-l lg:border-t-0">
-          <div className="grid items-center gap-3 lg:grid-cols-[180px_1fr]">
-            <div className="flex items-center whitespace-nowrap text-[1.08rem] font-bold text-zinc-950 md:text-[1.15rem]">
-              <span>站点持续更新中</span>
+          <div className="grid items-center gap-3 lg:grid-cols-[168px_1fr]">
+            <div className="flex items-center whitespace-nowrap text-[1.05rem] font-bold text-zinc-950">
+              <span>站点持续运行中</span>
               <span className="status-dots ml-1 inline-flex" aria-hidden="true">
                 <span>.</span><span>.</span><span>.</span>
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
               {statusItems.map((item) => (
-                <div key={item.label} className="rounded-2xl border border-white/70 bg-white/72 px-3 py-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] tracking-[0.08em] text-zinc-500">
-                      {item.label}
-                    </span>
-                    <span className="whitespace-nowrap text-sm font-semibold text-zinc-900">
-                      {item.value}
-                    </span>
-                  </div>
-                </div>
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="rounded-2xl border border-white/75 bg-white/75 px-3 py-2 transition hover:border-sky-200 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+                >
+                  <div className="text-[11px] tracking-[0.06em] text-zinc-500">{item.label}</div>
+                  <div className="mt-0.5 whitespace-nowrap text-sm font-bold text-zinc-900">{item.value}</div>
+                </Link>
               ))}
             </div>
           </div>

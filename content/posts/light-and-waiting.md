@@ -2,7 +2,7 @@
 title: 按快门之前，先学会等光
 date: 2026-10-18
 summary: 从蓝调时刻到街角余晖，记录几条关于观察光线与克制取景的日常体会。
-category: 光影
+category: 生活光影
 tags: [摄影, 蓝调时刻, 观察]
 cover: /images/gallery4.jpg
 featured: true

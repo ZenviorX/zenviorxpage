@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getPostSummaries } from "@/lib/posts";
 import { siteMilestones } from "@/lib/timeline";
+import { walkwayAlbums } from "../components/lightWalkwayData";
 import StatusBar from "../components/StatusBar";
 
 export const metadata: Metadata = {
@@ -16,6 +18,9 @@ const timelineStats = [
 ];
 
 export default function TimelinePage() {
+  const posts = getPostSummaries();
+  const latestDate = posts[0] ? posts[0].date.replace(/-/g, ".") : "2026.11.26";
+
   return (
     <section className="space-y-10">
       <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr] xl:items-end">
@@ -54,7 +59,12 @@ export default function TimelinePage() {
         </div>
       </div>
 
-      <StatusBar />
+      <StatusBar
+        postCount={posts.length}
+        albumCount={walkwayAlbums.length}
+        milestoneCount={siteMilestones.length}
+        latestDate={latestDate}
+      />
 
       <div className="relative pl-6 md:pl-8">
         <div className="absolute bottom-2 left-[11px] top-2 w-0.5 rounded-full bg-white/75 md:left-[15px]" aria-hidden="true" />
@@ -78,8 +88,8 @@ export default function TimelinePage() {
                     <span
                       className={`rounded-full px-3 py-0.5 text-xs font-semibold ${
                         item.highlight
-                          ? "bg-sky-100/90 text-sky-800 border border-sky-200"
-                          : "bg-white/75 text-zinc-700 border border-white/80"
+                          ? "border border-sky-200 bg-sky-100/90 text-sky-800"
+                          : "border border-white/80 bg-white/75 text-zinc-700"
                       }`}
                     >
                       {item.phase}

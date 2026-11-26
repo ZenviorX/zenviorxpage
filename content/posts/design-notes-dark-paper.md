@@ -2,7 +2,7 @@
 title: 为什么还是偏爱浅白毛玻璃的呼吸感
 date: 2026-08-14
 summary: 对比过纯暗色画廊与浅雾毛玻璃两种方案后，记录几条关于通透度、对比度与可访问性的设计取舍。
-category: 设计
+category: 建站日志
 tags: [UI设计, 毛玻璃, 无障碍]
 cover: /images/gallery5.jpg
 featured: false
