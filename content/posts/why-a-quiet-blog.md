@@ -1,8 +1,8 @@
 ---
 title: 把日常写成可停留的页面
-date: 2026-11-26
+date: 2026-11-24
 summary: 为什么在算法信息流之外，依然值得维护一个只属于文字和照片的静态个人博客。
-category: 随笔
+category: 生活光影
 tags: [博客, 写作, 极简主义]
 cover: /images/gallery1.jpg
 featured: true

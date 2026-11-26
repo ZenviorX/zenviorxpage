@@ -2,7 +2,7 @@
 title: 建站日记：从第一行 HTML 到重回浅白毛玻璃
 date: 2026-11-26
 summary: 记下这个小站自 2026 年 4 月以来的几次变身——包括 7 月 15 日那次改丢的弯路，以及最后决定回到浅白毛玻璃、接回建站计时的全过程。
-category: 建站日记
+category: 建站日志
 tags: [建站日记, 时间轴, 博客]
 cover: /images/starry-bg.jpg
 featured: true
