@@ -1,202 +1,223 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getFeaturedPosts, getPostSummaries } from "@/lib/posts";
-import { galleryItems } from "./components/lightWalkwayData";
+import { getFeaturedPosts } from "@/lib/posts";
+import { siteMilestones } from "@/lib/timeline";
+import StatusBar from "./components/StatusBar";
 
-const previewLayouts = [
-  "md:col-span-7 md:row-span-2 aspect-[4/3] md:aspect-auto",
-  "md:col-span-5 aspect-[3/2]",
-  "md:col-span-5 aspect-[3/2]",
-  "md:col-span-5 aspect-[3/2]",
-  "md:col-span-7 aspect-[16/9]",
+const featuredCards = [
+  {
+    title: "博客文章",
+    desc: "按时间与主题沉淀随笔、建站日记、设计观察与工程笔记，支持关键词与标签检索。",
+    tag: "Journal",
+    href: "/blog",
+  },
+  {
+    title: "光影栈道",
+    desc: "沿时间线展开的独立摄影相册，保留堆叠质感与安静的观片节奏。",
+    tag: "Walkway",
+    href: "/walkway",
+  },
+  {
+    title: "站点建设轴",
+    desc: "记录自 2026 年 4 月建站以来的版本演进、弯路复盘与回到浅白毛玻璃的纪念。",
+    tag: "Chronicle",
+    href: "/timeline",
+  },
 ];
 
-function getPreviewLayout(index: number): string {
-  return previewLayouts[index % previewLayouts.length];
-}
-
 export default function Home() {
-  const hero = galleryItems[0];
-  const allPosts = getPostSummaries();
-  const featuredPosts = getFeaturedPosts(3);
+  const latestPosts = getFeaturedPosts(3);
+  const recentMilestones = siteMilestones.slice(-3).reverse();
 
   return (
     <>
-      <section className="hero-frame relative isolate min-h-[72svh] overflow-hidden rounded-[32px] sm:min-h-[78svh] sm:rounded-[44px]">
-        <Image
-          src={hero.photo.src}
-          alt={hero.photo.alt}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,11,0.08)_0%,rgba(5,7,11,0.28)_38%,rgba(5,7,11,0.92)_100%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_22%,rgba(255,255,255,0.18),transparent_27%)]" />
+      <section className="grid gap-6 lg:grid-cols-[1.55fr_0.6fr] lg:items-stretch">
+        <div className="glass-panel-light glass-panel-strong h-full rounded-[28px] p-6 md:p-8">
+          <p className="mb-4 text-xs uppercase tracking-[0.35em] text-zinc-500">Personal Blog &amp; Homepage</p>
+          <h1 className="hero-title max-w-3xl">
+            你好，我是 <span className="hero-title-accent">ZenviorX</span>
+          </h1>
+          <p className="mt-3 text-sm font-semibold tracking-wide text-sky-700">个人博客 · 建站记录 · 光影栈道</p>
+          <p className="mt-6 max-w-[46rem] text-base leading-8 text-zinc-600 md:text-lg">
+            这里是我的个人博客与主页空间。回到熟悉的浅白毛玻璃质感，用文字沉淀日常思考与工程笔记，也用光影栈道记录生活里值得停留的瞬间。
+          </p>
 
-        <div className="relative flex min-h-[72svh] flex-col justify-between p-6 sm:min-h-[78svh] sm:p-10 lg:p-14">
-          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.3em] text-white/60 sm:text-xs">
-            <span>Personal Blog &amp; Photo Wall</span>
-            <span>
-              {allPosts.length.toString().padStart(2, "0")} Essays · {galleryItems.length.toString().padStart(2, "0")} Frames
-            </span>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/blog"
+              className="rounded-2xl bg-sky-700 px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(3,105,161,0.22)] transition hover:scale-[1.02] hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
+            >
+              阅读文章
+            </Link>
+            <Link
+              href="/timeline"
+              className="rounded-2xl border border-white/60 bg-white/72 px-5 py-3 text-sm font-semibold text-zinc-800 shadow-sm transition hover:bg-white/95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+            >
+              查看建设轴
+            </Link>
+            <Link
+              href="/walkway"
+              className="rounded-2xl border border-white/60 bg-white/50 px-5 py-3 text-sm font-semibold text-zinc-800 transition hover:bg-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+            >
+              进入光影栈道
+            </Link>
           </div>
 
-          <div className="max-w-5xl pb-3 sm:pb-2">
-            <p className="mb-4 text-xs uppercase tracking-[0.35em] text-white/55 sm:text-sm">ZenviorX · Journal &amp; Light</p>
-            <h1 className="font-serif-cn text-[clamp(3.2rem,10.5vw,8.6rem)] font-normal leading-[0.9] tracking-[-0.05em] text-white">
-              把光与想法，
-              <br />
-              留下来。
-            </h1>
-            <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-              <p className="max-w-xl text-sm leading-7 text-white/70 sm:text-base sm:leading-8">
-                一个安静的个人博客与摄影空间。用文字记下工程、设计与生活里的片段，也用照片留住值得再看一眼的光。
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  href="/blog"
-                  className="group inline-flex w-fit items-center gap-3 rounded-full bg-white px-6 py-3 text-sm font-medium text-zinc-950 transition duration-300 hover:bg-white/88 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                >
-                  阅读文章
-                  <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">
-                    →
-                  </span>
-                </Link>
-                <Link
-                  href="/walkway"
-                  className="group inline-flex w-fit items-center gap-3 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-medium text-white backdrop-blur-md transition duration-300 hover:border-white/60 hover:bg-white hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                >
-                  进入影集
-                </Link>
-              </div>
-            </div>
+          <div id="about" className="mt-10 border-t border-white/50 pt-7">
+            <div className="mb-3 text-sm text-zinc-500">当前方向</div>
+            <h2 className="max-w-4xl text-[1.6rem] font-bold leading-[1.2] text-sky-700 md:text-[2rem]">
+              在写作沉淀、工程实践与光影记录之间保持安静生长
+            </h2>
+            <p className="mt-4 max-w-4xl text-base leading-8 text-zinc-600 md:text-lg">
+              全站采用纯静态导出与本地 Markdown 管理，没有广告与追踪脚本，只保留清晰可回溯的记录。
+            </p>
+          </div>
+        </div>
+
+        <div className="glass-panel-light glass-panel-strong flex h-full flex-col rounded-[28px] p-5">
+          <div className="overflow-hidden rounded-2xl">
+            <Image
+              src="/images/avatar.jpg"
+              alt="ZenviorX 头像"
+              width={1280}
+              height={1280}
+              priority
+              sizes="(max-width: 1024px) 100vw, 28vw"
+              className="h-auto w-full object-cover transition duration-500 hover:scale-[1.03]"
+            />
+          </div>
+          <div className="mt-5 flex-1">
+            <h2 className="text-center text-3xl font-bold text-sky-700">ZenviorX</h2>
+            <p className="mt-4 text-sm leading-7 text-zinc-600">
+              写点文章，折腾一点网页工程，也用镜头留住日常里的光影与颜色。
+            </p>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="writing-heading" className="py-20 sm:py-28">
-        <div className="mb-8 flex items-end justify-between gap-6 border-b border-white/10 pb-5 sm:mb-10">
+      <section className="mt-8" aria-label="站点状态">
+        <StatusBar />
+      </section>
+
+      <section id="featured" className="mt-12">
+        <div className="mb-5">
+          <div className="text-sm text-zinc-500">Explore</div>
+          <h2 className="mt-2 text-3xl font-bold text-zinc-900">浏览主要内容</h2>
+        </div>
+        <div className="grid gap-6 md:grid-cols-3">
+          {featuredCards.map((card) => (
+            <Link
+              key={card.title}
+              href={card.href}
+              className="glass-panel-light glass-panel-strong group rounded-[28px] p-6 transition duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+            >
+              <div className="inline-flex rounded-full border border-sky-200 bg-sky-50/85 px-3 py-1 text-xs font-medium text-sky-700">
+                {card.tag}
+              </div>
+              <h3 className="mt-4 text-xl font-semibold text-zinc-900 group-hover:text-sky-700">{card.title}</h3>
+              <p className="mt-3 text-sm leading-7 text-zinc-600">{card.desc}</p>
+              <span className="mt-5 inline-flex text-sm font-semibold text-sky-700">进入查看 →</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-12" aria-labelledby="latest-posts-heading">
+        <div className="mb-5 flex items-end justify-between gap-4">
           <div>
-            <p className="editorial-kicker">Latest writing</p>
-            <h2 id="writing-heading" className="mt-3 font-serif-cn text-4xl text-white sm:text-5xl">
-              近期文章
+            <div className="text-sm text-zinc-500">Latest Writing</div>
+            <h2 id="latest-posts-heading" className="mt-2 text-3xl font-bold text-zinc-900">
+              近期文章与建站日记
             </h2>
           </div>
           <Link
             href="/blog"
-            className="hidden text-xs uppercase tracking-[0.2em] text-white/45 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:block"
+            className="text-sm font-semibold text-sky-700 transition hover:text-sky-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
           >
-            All essays →
+            全部文章 →
           </Link>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-3">
-          {featuredPosts.map((post) => (
+        <div className="grid gap-6 md:grid-cols-3">
+          {latestPosts.map((post) => (
             <article key={post.slug}>
               <Link
                 href={`/blog/${post.slug}`}
-                className="group flex h-full flex-col justify-between rounded-[24px] border border-white/10 bg-white/[0.025] p-6 transition duration-300 hover:border-white/25 hover:bg-white/[0.045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 sm:p-7"
+                className="glass-panel-light glass-panel-strong group flex h-full flex-col justify-between rounded-[28px] p-6 transition duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-3 text-xs tracking-[0.12em] text-white/45">
-                    <span className="rounded-full border border-white/12 px-2.5 py-0.5 text-[11px] text-white/65">
+                  <div className="flex items-center justify-between gap-3 text-xs">
+                    <span className="rounded-full border border-sky-200 bg-sky-50/85 px-2.5 py-0.5 font-medium text-sky-700">
                       {post.category}
                     </span>
-                    <time dateTime={post.date} className="font-mono text-white/42">
+                    <time dateTime={post.date} className="font-mono text-zinc-500">
                       {post.date.replace(/-/g, ".")}
                     </time>
                   </div>
-
-                  <h3 className="mt-5 font-serif-cn text-2xl leading-snug text-white transition group-hover:text-white/85">
+                  <h3 className="mt-4 text-xl font-bold leading-snug text-zinc-950 group-hover:text-sky-700">
                     {post.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-7 text-white/55">{post.summary}</p>
+                  <p className="mt-3 text-sm leading-7 text-zinc-600">{post.summary}</p>
                 </div>
 
-                <div className="mt-7 flex items-center justify-between border-t border-white/8 pt-4 text-xs text-white/42">
+                <div className="mt-6 flex items-center justify-between border-t border-white/60 pt-4 text-xs font-medium text-zinc-500">
                   <span>约 {post.readingMinutes} 分钟阅读</span>
-                  <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">
-                    阅读 →
-                  </span>
+                  <span className="font-semibold text-sky-700">阅读全文 →</span>
                 </div>
               </Link>
             </article>
           ))}
         </div>
-
-        <Link
-          href="/blog"
-          className="mt-6 inline-flex w-full items-center justify-center rounded-full border border-white/15 px-6 py-4 text-sm text-white/70 transition hover:border-white/35 hover:bg-white hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:hidden"
-        >
-          查看全部文章
-        </Link>
       </section>
 
-      <section aria-labelledby="selected-heading">
-        <div className="mb-8 flex items-end justify-between gap-6 border-b border-white/10 pb-5 sm:mb-10">
-          <div>
-            <p className="editorial-kicker">Selected frames</p>
-            <h2 id="selected-heading" className="mt-3 font-serif-cn text-4xl text-white sm:text-5xl">
-              光影片段
-            </h2>
-          </div>
-          <Link
-            href="/walkway"
-            className="hidden text-xs uppercase tracking-[0.2em] text-white/45 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:block"
-          >
-            View all →
-          </Link>
-        </div>
-
-        <div className="grid auto-rows-[minmax(220px,28vw)] gap-4 md:grid-cols-12 md:gap-5">
-          {galleryItems.map((item, index) => (
-            <Link
-              key={item.id}
-              href={`/walkway/${item.id}`}
-              className={`photo-card group relative overflow-hidden rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 sm:rounded-[30px] ${getPreviewLayout(index)}`}
-              aria-label={`查看摄影作品：${item.title}`}
-            >
-              <Image
-                src={item.photo.src}
-                alt={item.photo.alt}
-                fill
-                sizes="(max-width: 768px) 100vw, 60vw"
-                className="photo-image object-cover"
-              />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(3,5,8,0.78)_100%)]" />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-7">
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.28em] text-white/55">
-                    {item.number} · {item.subtitle}
-                  </p>
-                  <h3 className="mt-2 font-serif-cn text-2xl text-white sm:text-3xl">{item.title}</h3>
-                </div>
-                <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/15 text-white backdrop-blur-md transition duration-300 group-hover:bg-white group-hover:text-zinc-950"
-                  aria-hidden="true"
-                >
-                  ↗
-                </span>
-              </div>
+      <section className="mt-12 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="glass-panel-light glass-panel-strong rounded-[28px] p-7 md:p-8">
+          <div className="mb-3 flex items-center justify-between gap-4">
+            <span className="text-sm text-zinc-500">Build Chronicle</span>
+            <Link href="/timeline" className="text-sm font-semibold text-sky-700 hover:text-sky-900">
+              完整建设轴 →
             </Link>
-          ))}
+          </div>
+          <h2 className="text-2xl font-bold text-zinc-950 md:text-3xl">从 2026-04-19 至今的站点足迹</h2>
+          <div className="mt-6 space-y-4">
+            {recentMilestones.map((milestone) => (
+              <div key={milestone.id} className="rounded-2xl border border-white/65 bg-white/60 px-4 py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-mono font-semibold text-sky-700">{milestone.date}</span>
+                  <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-medium text-zinc-600">
+                    {milestone.phase}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-sm font-bold text-zinc-900">{milestone.title}</p>
+                <p className="mt-1 text-xs leading-6 text-zinc-600">{milestone.summary}</p>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <Link
-          href="/walkway"
-          className="mt-6 inline-flex w-full items-center justify-center rounded-full border border-white/15 px-6 py-4 text-sm text-white/70 transition hover:border-white/35 hover:bg-white hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:hidden"
-        >
-          查看全部影像
-        </Link>
-      </section>
-
-      <section className="mx-auto max-w-5xl py-24 text-center sm:py-36">
-        <p className="font-serif-cn text-3xl leading-relaxed text-white/78 sm:text-5xl sm:leading-relaxed">
-          “有些瞬间没有故事，
-          <br className="hidden sm:block" />
-          但它们本身就值得被看见。”
-        </p>
+        <div className="glass-panel-light glass-panel-strong flex flex-col justify-between rounded-[28px] p-7 md:p-8">
+          <div>
+            <div className="mb-3 text-sm text-zinc-500">About &amp; Feed</div>
+            <h2 className="text-2xl font-bold text-zinc-950">关于与订阅</h2>
+            <p className="mt-4 text-sm leading-7 text-zinc-600">
+              本博客完全静态托管，支持标准 RSS 2.0 订阅。图库图片已在仓库层无损剥离拍摄元数据，全站不设任何追踪统计脚本。
+            </p>
+          </div>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link
+              href="/about"
+              className="rounded-2xl border border-white/65 bg-white/75 px-5 py-3 text-sm font-semibold text-zinc-800 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+            >
+              关于本站
+            </Link>
+            <Link
+              href="/feed.xml"
+              className="rounded-2xl bg-sky-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+            >
+              RSS 订阅 ↗
+            </Link>
+          </div>
+        </div>
       </section>
     </>
   );

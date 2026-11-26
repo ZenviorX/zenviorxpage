@@ -51,35 +51,38 @@ export default async function BlogPostPage({ params }: PostPageProps) {
   const { blocks, headings } = post.parsed;
 
   return (
-    <article className="pt-5 sm:pt-10">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+    <article className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           href="/blog"
-          className="inline-flex items-center gap-3 rounded-full border border-white/12 px-4 py-2 text-xs tracking-[0.12em] text-white/58 transition hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          className="inline-flex items-center gap-2 rounded-xl border border-white/70 bg-white/70 px-4 py-2 text-sm font-semibold text-sky-700 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
         >
           ← 返回文章
         </Link>
-        <div className="flex flex-wrap items-center gap-3 text-xs tracking-[0.12em] text-white/45">
-          <span className="rounded-full border border-white/14 px-3 py-1 text-white/70">{post.category}</span>
-          <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-          <span aria-hidden="true">·</span>
-          <span>约 {post.readingMinutes} 分钟阅读</span>
+        <div className="flex flex-wrap items-center gap-2.5 text-xs text-zinc-600">
+          <span className="rounded-full border border-sky-200 bg-sky-50/90 px-3 py-1 font-semibold text-sky-700">
+            {post.category}
+          </span>
+          <time dateTime={post.date} className="rounded-full bg-white/70 px-3 py-1">
+            {formatPostDate(post.date)}
+          </time>
+          <span className="rounded-full bg-white/70 px-3 py-1">约 {post.readingMinutes} 分钟阅读</span>
         </div>
       </div>
 
-      <header className="max-w-4xl pb-10">
-        <h1 className="font-serif-cn text-4xl leading-tight text-white sm:text-6xl sm:leading-[1.12]">
+      <header className="glass-panel-light glass-panel-strong rounded-[28px] p-6 md:p-8">
+        <h1 className="font-serif-cn text-3xl font-bold leading-tight text-zinc-950 sm:text-5xl sm:leading-[1.15]">
           {post.title}
         </h1>
         {post.summary && (
-          <p className="mt-6 max-w-2xl text-base leading-8 text-white/58 sm:text-lg">{post.summary}</p>
+          <p className="mt-5 max-w-3xl text-base leading-8 text-zinc-600 sm:text-lg">{post.summary}</p>
         )}
         {post.tags.length > 0 && (
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-5 flex flex-wrap gap-2">
             {post.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full border border-white/12 bg-white/[0.03] px-3 py-1 text-xs text-white/55"
+                className="rounded-full border border-white/80 bg-white/70 px-3 py-1 text-xs font-medium text-zinc-600"
               >
                 #{tag}
               </span>
@@ -89,35 +92,35 @@ export default async function BlogPostPage({ params }: PostPageProps) {
       </header>
 
       {post.cover && (
-        <div className="viewer-frame mb-12 overflow-hidden rounded-[24px] sm:rounded-[34px]">
+        <div className="glass-panel-light glass-panel-strong overflow-hidden rounded-[28px] p-3">
           <Image
             src={post.cover}
             alt={post.title}
             width={1600}
             height={1067}
             priority
-            sizes="(max-width: 1280px) 100vw, 1280px"
-            className="max-h-[520px] w-full object-cover"
+            sizes="(max-width: 1200px) 100vw, 1100px"
+            className="max-h-[460px] w-full rounded-[20px] object-cover"
           />
         </div>
       )}
 
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-16">
-        <div className="min-w-0 max-w-3xl">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_240px]">
+        <div className="glass-panel-light glass-panel-strong min-w-0 rounded-[28px] p-6 md:p-9">
           <MarkdownContent blocks={blocks} />
         </div>
 
         {headings.length > 0 && (
           <aside className="hidden lg:block" aria-label="文章目录">
-            <div className="sticky top-28 rounded-[22px] border border-white/10 bg-white/[0.025] p-5">
-              <p className="editorial-kicker">On this page</p>
+            <div className="glass-panel-light glass-panel-strong sticky top-28 rounded-[24px] p-5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-zinc-500">On this page</p>
               <nav className="mt-4 space-y-2.5">
                 {headings.map((heading) => (
                   <a
                     key={heading.id}
                     href={`#${heading.id}`}
-                    className={`block text-xs leading-6 text-white/50 transition hover:text-white ${
-                      heading.level === 3 ? "pl-3 text-white/38" : ""
+                    className={`block text-xs leading-6 text-zinc-600 transition hover:text-sky-700 ${
+                      heading.level === 3 ? "pl-3 text-zinc-500" : "font-medium"
                     }`}
                   >
                     {heading.text}
@@ -129,14 +132,14 @@ export default async function BlogPostPage({ params }: PostPageProps) {
         )}
       </div>
 
-      <nav aria-label="相邻文章" className="mt-16 grid gap-4 border-t border-white/10 pt-8 sm:grid-cols-2 sm:gap-6">
+      <nav aria-label="相邻文章" className="grid gap-4 sm:grid-cols-2">
         {previous ? (
           <Link
             href={`/blog/${previous.slug}`}
-            className="group rounded-[24px] border border-white/10 p-5 transition hover:border-white/25 hover:bg-white/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:p-7"
+            className="glass-panel-light glass-panel-strong group rounded-[24px] p-5 transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
           >
-            <span className="text-[10px] uppercase tracking-[0.28em] text-white/30">Earlier</span>
-            <span className="mt-3 block font-serif-cn text-xl text-white/78 group-hover:text-white sm:text-2xl">
+            <span className="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Earlier</span>
+            <span className="mt-2 block text-lg font-bold text-zinc-900 group-hover:text-sky-700">
               ← {previous.title}
             </span>
           </Link>
@@ -147,10 +150,10 @@ export default async function BlogPostPage({ params }: PostPageProps) {
         {next && (
           <Link
             href={`/blog/${next.slug}`}
-            className="group rounded-[24px] border border-white/10 p-5 text-right transition hover:border-white/25 hover:bg-white/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:p-7"
+            className="glass-panel-light glass-panel-strong group rounded-[24px] p-5 text-right transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
           >
-            <span className="text-[10px] uppercase tracking-[0.28em] text-white/30">Newer</span>
-            <span className="mt-3 block font-serif-cn text-xl text-white/78 group-hover:text-white sm:text-2xl">
+            <span className="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Newer</span>
+            <span className="mt-2 block text-lg font-bold text-zinc-900 group-hover:text-sky-700">
               {next.title} →
             </span>
           </Link>
