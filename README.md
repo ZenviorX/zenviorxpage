@@ -1,14 +1,15 @@
 # ZenviorX 个人博客
 
-ZenviorX 的纯静态个人博客与摄影展示空间，融合文章沉淀（Markdown）与光影收藏，以极简暗色排版与无追踪架构为核心。
+ZenviorX 的纯静态个人博客与光影展示空间。回归 `2103ff2` 时期的浅白星空毛玻璃视觉与 `2026-04-19` 建站计时栏，并集成 Markdown 博客、站点建设轴与 RSS 订阅。
 
 ## 技术栈
 
 - **框架：** Next.js 16（Static Export）+ React 19
 - **语言：** TypeScript 5
-- **样式：** Tailwind CSS 4
+- **样式：** Tailwind CSS 4（浅白毛玻璃 + 星空模糊背景）
+- **动效：** Framer Motion 12（支持 `prefers-reduced-motion`）
 - **内容：** 本地 Markdown（`content/posts/*.md`）
-- **部署：** Cloudflare Pages（或任意静态托管 / 自建 Nginx）
+- **部署：** Cloudflare Pages（或任意静态托管）
 
 ## 本地运行
 
@@ -33,34 +34,17 @@ npm run typecheck
 
 ## 页面与路由
 
-- `/` — 博客主页（封面、精选文章、光影片段）
-- `/blog/` — 文章归档（支持分类、标签与关键词筛选）
+- `/` — 浅白毛玻璃首页（双栏个人卡片、建站计时 `StatusBar`、精选文章与建设轴缩影）
+- `/blog/` — 文章归档（含《建站日记》，支持分类、标签与关键词检索）
 - `/blog/[slug]/` — 文章详情（自动目录、阅读时长与上下篇导航）
-- `/walkway/` — 摄影展示墙
-- `/walkway/[id]/` — 单张摄影作品详情
+- `/walkway/` — 光影栈道（摄影时间线与堆叠相册卡片）
+- `/walkway/[id]/` — 相册详情
+- `/timeline/` — 站点建设轴（记录自 2026-04-16 起的建站演进里程碑）
 - `/about/` — 站点说明与订阅信息
 - `/feed.xml` — RSS 2.0 订阅源
 
-## 新增文章
-
-在 `content/posts/` 下新建 `<slug>.md`，包含以下 Frontmatter 即可（设 `draft: true` 可暂时隐藏）：
-
-```markdown
----
-title: 文章标题
-date: 2026-11-26
-summary: 一句话摘要
-category: 随笔
-tags: [标签一, 标签二]
-cover: /images/gallery1.jpg
-featured: false
----
-
-正文内容……
-```
-
 ## 隐私与安全约定
 
-- 仓库与文章中不存放任何真实密钥、个人敏感身份信息或内网主机详情。
-- CI 构建阶段会剥离 `public/images/*.jpg` 的 EXIF 元数据并限制分辨率。
-- 生产环境可通过环境变量 `NEXT_PUBLIC_SITE_URL` 显式指定站点主域名（默认 `https://zenviorx.top`）。
+- 全站与文章不包含任何真实密钥、邮箱、学校/个人身份或内网主机信息。
+- `public/images/` 原图已无损剥离 EXIF、XMP 与 IPTC 元数据；CI 流水线在发布前也会再次剥离元数据并限制分辨率。
+- 生产环境可通过 `NEXT_PUBLIC_SITE_URL` 显式指定站点主域名（默认 `https://zenviorx.top`）。
