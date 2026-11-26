@@ -1,6 +1,6 @@
-/study /walkway/ 301
-/study/* /walkway/ 301
-/projects /walkway/ 301
-/projects/* /walkway/ 301
+/study /blog/ 301
+/study/* /blog/ 301
+/projects /blog/ 301
+/projects/* /blog/ 301
 /photowall /walkway/ 301
 /photowall/* /walkway/ 301

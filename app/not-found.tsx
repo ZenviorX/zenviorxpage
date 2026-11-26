@@ -10,6 +10,9 @@ export default function NotFound() {
         <Link href="/" className="rounded-full bg-white px-6 py-3 text-sm font-medium text-zinc-950 transition hover:bg-white/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
           返回首页
         </Link>
+        <Link href="/blog" className="rounded-full border border-white/15 px-6 py-3 text-sm font-medium text-white/65 transition hover:border-white/35 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+          浏览文章
+        </Link>
         <Link href="/walkway" className="rounded-full border border-white/15 px-6 py-3 text-sm font-medium text-white/65 transition hover:border-white/35 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
           浏览影集
         </Link>

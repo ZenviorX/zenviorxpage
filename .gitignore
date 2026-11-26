@@ -7,6 +7,13 @@ node_modules/
 # 忽略静态导出的文件夹
 out/
 
+# 忽略构建缓存
+*.tsbuildinfo
+
+# 忽略本地 AI-Sync 记忆文件（仅三端同步，不推入公开仓库）
+MEMORY.md
+memory/
+
 # 忽略环境变量文件
 .env.local
 .env.development.local

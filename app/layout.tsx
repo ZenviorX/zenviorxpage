@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   alternates: {
     canonical: "/",
+    types: {
+      "application/rss+xml": `${siteConfig.url}/feed.xml`,
+    },
   },
   openGraph: {
     title: siteConfig.title,
@@ -25,7 +28,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/images/gallery1.jpg",
-        alt: "ZenviorX 光影收藏",
+        alt: "ZenviorX 个人博客与光影收藏",
       },
     ],
   },
