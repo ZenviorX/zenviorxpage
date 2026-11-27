@@ -4,7 +4,8 @@ export type InlineNode =
   | { type: "em"; children: InlineNode[] }
   | { type: "del"; children: InlineNode[] }
   | { type: "code"; value: string }
-  | { type: "link"; href: string; children: InlineNode[] };
+  | { type: "link"; href: string; children: InlineNode[] }
+  | { type: "image"; src: string; alt: string; title?: string };
 
 export type TocHeading = {
   id: string;
@@ -51,6 +52,49 @@ function slugifyHeading(text: string, usedIds: Map<string, number>): string {
   return count === 0 ? base : `${base}-${count + 1}`;
 }
 
+function findClosingParen(input: string, start: number): number {
+  let depth = 1;
+  for (let i = start; i < input.length; i += 1) {
+    if (input[i] === "\\" && i + 1 < input.length) {
+      i += 1;
+      continue;
+    }
+    if (input[i] === "(") depth += 1;
+    else if (input[i] === ")") {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+// Skip inline code spans so delimiters like `a**b` do not close outer formatting early.
+function findClosingDelimiter(input: string, start: number, marker: string): number {
+  for (let i = start; i < input.length; i += 1) {
+    if (input[i] === "\\" && i + 1 < input.length) {
+      i += 1;
+      continue;
+    }
+    if (input[i] === "`") {
+      const codeEnd = input.indexOf("`", i + 1);
+      if (codeEnd !== -1) {
+        i = codeEnd;
+        continue;
+      }
+    }
+    if (input.startsWith(marker, i)) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function parseLinkTarget(raw: string): { url: string; title?: string } | null {
+  const match = raw.trim().match(/^(\S+?)(?:\s+"([^"]*)")?$/);
+  if (!match) return null;
+  return { url: match[1], title: match[2] || undefined };
+}
+
 function parseInline(input: string): InlineNode[] {
   const nodes: InlineNode[] = [];
   let index = 0;
@@ -66,14 +110,12 @@ function parseInline(input: string): InlineNode[] {
   };
 
   while (index < input.length) {
-    // Escaped character
     if (input[index] === "\\" && index + 1 < input.length) {
       pushText(input[index + 1]);
       index += 2;
       continue;
     }
 
-    // Inline code
     if (input[index] === "`") {
       const end = input.indexOf("`", index + 1);
       if (end !== -1) {
@@ -83,15 +125,35 @@ function parseInline(input: string): InlineNode[] {
       }
     }
 
+    // Inline image ![alt](src "title")
+    if (input[index] === "!" && input[index + 1] === "[") {
+      const closeBracket = input.indexOf("]", index + 2);
+      if (closeBracket !== -1 && input[closeBracket + 1] === "(") {
+        const closeParen = findClosingParen(input, closeBracket + 2);
+        if (closeParen !== -1) {
+          const alt = input.slice(index + 2, closeBracket);
+          const target = parseLinkTarget(input.slice(closeBracket + 2, closeParen));
+          const safeSrc = target ? sanitizeHref(target.url) : null;
+          if (safeSrc) {
+            nodes.push({ type: "image", src: safeSrc, alt, title: target?.title });
+          } else {
+            pushText(alt);
+          }
+          index = closeParen + 1;
+          continue;
+        }
+      }
+    }
+
     // Link [label](url)
     if (input[index] === "[") {
       const closeBracket = input.indexOf("]", index + 1);
       if (closeBracket !== -1 && input[closeBracket + 1] === "(") {
-        const closeParen = input.indexOf(")", closeBracket + 2);
+        const closeParen = findClosingParen(input, closeBracket + 2);
         if (closeParen !== -1) {
           const label = input.slice(index + 1, closeBracket);
-          const rawHref = input.slice(closeBracket + 2, closeParen);
-          const safeHref = sanitizeHref(rawHref);
+          const target = parseLinkTarget(input.slice(closeBracket + 2, closeParen));
+          const safeHref = target ? sanitizeHref(target.url) : null;
           if (safeHref) {
             nodes.push({
               type: "link",
@@ -107,9 +169,8 @@ function parseInline(input: string): InlineNode[] {
       }
     }
 
-    // Strong **text**
     if (input.startsWith("**", index)) {
-      const end = input.indexOf("**", index + 2);
+      const end = findClosingDelimiter(input, index + 2, "**");
       if (end !== -1 && end > index + 2) {
         nodes.push({
           type: "strong",
@@ -120,9 +181,8 @@ function parseInline(input: string): InlineNode[] {
       }
     }
 
-    // Strikethrough ~~text~~
     if (input.startsWith("~~", index)) {
-      const end = input.indexOf("~~", index + 2);
+      const end = findClosingDelimiter(input, index + 2, "~~");
       if (end !== -1 && end > index + 2) {
         nodes.push({
           type: "del",
@@ -133,9 +193,8 @@ function parseInline(input: string): InlineNode[] {
       }
     }
 
-    // Italic *text*
     if (input[index] === "*" && input[index + 1] !== "*") {
-      const end = input.indexOf("*", index + 1);
+      const end = findClosingDelimiter(input, index + 1, "*");
       if (end !== -1 && end > index + 1) {
         nodes.push({
           type: "em",
@@ -178,13 +237,13 @@ export function parseMarkdown(source: string): ParsedMarkdown {
       continue;
     }
 
-    // Fenced code block
-    const fenceMatch = trimmed.match(/^```([\w-]*)$/);
+    // Fenced code block (supports languages like c++ and optional info strings)
+    const fenceMatch = trimmed.match(/^```([^\s`]*)(?:\s+.*)?$/);
     if (fenceMatch) {
       const language = fenceMatch[1] || "text";
       const codeLines: string[] = [];
       i += 1;
-      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+      while (i < lines.length && !/^```\s*$/.test(lines[i].trim())) {
         codeLines.push(lines[i]);
         i += 1;
       }
@@ -193,14 +252,12 @@ export function parseMarkdown(source: string): ParsedMarkdown {
       continue;
     }
 
-    // Horizontal rule
     if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
       blocks.push({ type: "hr" });
       i += 1;
       continue;
     }
 
-    // Heading (# .. ####)
     const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
     if (headingMatch) {
       const level = headingMatch[1].length as 1 | 2 | 3 | 4;
@@ -221,7 +278,6 @@ export function parseMarkdown(source: string): ParsedMarkdown {
       continue;
     }
 
-    // Standalone image ![alt](src "title")
     const imageMatch = trimmed.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)$/);
     if (imageMatch) {
       const safeSrc = sanitizeHref(imageMatch[2]);
@@ -237,7 +293,6 @@ export function parseMarkdown(source: string): ParsedMarkdown {
       continue;
     }
 
-    // Blockquote
     if (trimmed.startsWith(">")) {
       const quoteParagraphs: InlineNode[][] = [];
       let buffer: string[] = [];
@@ -265,7 +320,6 @@ export function parseMarkdown(source: string): ParsedMarkdown {
       continue;
     }
 
-    // Unordered or ordered list
     const isUnordered = /^[-*]\s+/.test(trimmed);
     const isOrdered = /^\d+\.\s+/.test(trimmed);
     if (isUnordered || isOrdered) {
@@ -285,7 +339,6 @@ export function parseMarkdown(source: string): ParsedMarkdown {
       continue;
     }
 
-    // Paragraph (consume until blank line or block starter)
     const paraLines: string[] = [];
     while (i < lines.length) {
       const current = lines[i].trim();
