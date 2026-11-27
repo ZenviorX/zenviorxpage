@@ -36,6 +36,19 @@ function renderInline(nodes: InlineNode[], keyPrefix: string): ReactNode[] {
             {node.value}
           </code>
         );
+      case "image":
+        return (
+          <Image
+            key={key}
+            src={node.src}
+            alt={node.alt}
+            title={node.title}
+            width={0}
+            height={0}
+            sizes="(max-width: 1024px) 100vw, 760px"
+            className="my-2 inline-block h-auto max-w-full rounded-xl object-cover"
+          />
+        );
       case "link": {
         const isExternal = /^https?:\/\//i.test(node.href);
         if (isExternal) {
@@ -158,8 +171,8 @@ export default function MarkdownContent({ blocks }: { blocks: MarkdownBlock[] })
                 <Image
                   src={block.src}
                   alt={block.alt}
-                  width={1600}
-                  height={1067}
+                  width={0}
+                  height={0}
                   sizes="(max-width: 1024px) 100vw, 760px"
                   className="h-auto w-full rounded-xl object-cover"
                 />

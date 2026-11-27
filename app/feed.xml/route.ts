@@ -1,4 +1,4 @@
-import { getPostSummaries } from "@/lib/posts";
+import { getPostSummaries, parsePostDate } from "@/lib/posts";
 import { siteConfig } from "../site";
 
 export const dynamic = "force-static";
@@ -18,17 +18,22 @@ export function GET() {
   const itemsXml = posts
     .map((post) => {
       const link = `${siteConfig.url}/blog/${post.slug}/`;
-      const pubDate = new Date(`${post.date}T00:00:00Z`).toUTCString();
-      return [
+      const parsedDate = parsePostDate(post.date);
+      const lines = [
         "    <item>",
         `      <title>${escapeXml(post.title)}</title>`,
         `      <link>${escapeXml(link)}</link>`,
         `      <guid isPermaLink="true">${escapeXml(link)}</guid>`,
-        `      <pubDate>${pubDate}</pubDate>`,
+      ];
+      if (parsedDate) {
+        lines.push(`      <pubDate>${parsedDate.toUTCString()}</pubDate>`);
+      }
+      lines.push(
         `      <category>${escapeXml(post.category)}</category>`,
-        `      <description>${escapeXml(post.summary)}</description>`,
+        `      <description>${escapeXml(post.summary || post.title)}</description>`,
         "    </item>",
-      ].join("\n");
+      );
+      return lines.join("\n");
     })
     .join("\n");
 

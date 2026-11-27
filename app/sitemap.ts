@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getPostSummaries } from "@/lib/posts";
+import { getPostSummaries, parsePostDate } from "@/lib/posts";
 import { walkwayAlbums } from "./components/lightWalkwayData";
 import { siteConfig } from "./site";
 
@@ -16,12 +16,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteConfig.url}/about/`, changeFrequency: "monthly", priority: 0.7 },
   ];
 
-  const postRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
-    url: `${siteConfig.url}/blog/${post.slug}/`,
-    lastModified: new Date(post.date),
-    changeFrequency: "monthly",
-    priority: 0.8,
-  }));
+  const postRoutes: MetadataRoute.Sitemap = posts.map((post) => {
+    const lastModified = parsePostDate(post.date);
+    return {
+      url: `${siteConfig.url}/blog/${post.slug}/`,
+      ...(lastModified ? { lastModified } : {}),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    };
+  });
 
   const galleryRoutes: MetadataRoute.Sitemap = walkwayAlbums.map((album) => ({
     url: `${siteConfig.url}/walkway/${album.id}/`,

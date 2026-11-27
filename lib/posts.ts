@@ -21,6 +21,7 @@ export type BlogPost = PostSummary & {
 };
 
 const POSTS_DIR = path.join(process.cwd(), "content", "posts");
+let cachedPosts: BlogPost[] | null = null;
 
 function stripQuotes(value: string): string {
   const trimmed = value.trim();
@@ -33,19 +34,15 @@ function stripQuotes(value: string): string {
   return trimmed;
 }
 
-function parseFrontmatter(raw: string): { meta: Record<string, string | string[] | boolean>; body: string } {
-  const normalized = raw.replace(/\r\n?/g, "\n");
-  if (!normalized.startsWith("---\n")) {
+export function parseFrontmatter(raw: string): { meta: Record<string, string | string[] | boolean>; body: string } {
+  const normalized = raw.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const match = normalized.match(/^---[ \t]*\n(?:([\s\S]*?)\n)?---[ \t]*(?:\n([\s\S]*))?$/);
+  if (!match) {
     return { meta: {}, body: normalized };
   }
 
-  const endIndex = normalized.indexOf("\n---\n", 4);
-  if (endIndex === -1) {
-    return { meta: {}, body: normalized };
-  }
-
-  const header = normalized.slice(4, endIndex);
-  const body = normalized.slice(endIndex + 5).trim();
+  const header = match[1] ?? "";
+  const body = (match[2] ?? "").trim();
   const meta: Record<string, string | string[] | boolean> = {};
 
   let currentArrayKey: string | null = null;
@@ -159,6 +156,10 @@ function readPostFile(filename: string): BlogPost | null {
 }
 
 export function getAllPosts(): BlogPost[] {
+  if (process.env.NODE_ENV === "production" && cachedPosts) {
+    return cachedPosts;
+  }
+
   if (!fs.existsSync(POSTS_DIR)) {
     return [];
   }
@@ -167,10 +168,16 @@ export function getAllPosts(): BlogPost[] {
     .readdirSync(POSTS_DIR)
     .filter((file) => file.endsWith(".md") && !file.startsWith("_"));
 
-  return files
+  const posts = files
     .map(readPostFile)
     .filter((post): post is BlogPost => post !== null)
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug.localeCompare(b.slug)));
+
+  if (process.env.NODE_ENV === "production") {
+    cachedPosts = posts;
+  }
+
+  return posts;
 }
 
 export function getPostSummaries(): PostSummary[] {
@@ -186,13 +193,6 @@ export function getPostSummaries(): PostSummary[] {
     readingMinutes: post.readingMinutes,
     wordCount: post.wordCount,
   }));
-}
-
-export function getFeaturedPosts(limit = 3): PostSummary[] {
-  const summaries = getPostSummaries();
-  const featured = summaries.filter((post) => post.featured);
-  const combined = featured.length >= limit ? featured : [...featured, ...summaries.filter((p) => !p.featured)];
-  return combined.slice(0, limit);
 }
 
 export function getPostBySlug(slug: string): BlogPost | undefined {
@@ -212,8 +212,27 @@ export function getAdjacentPosts(slug: string): { previous: PostSummary | null; 
   };
 }
 
+export function parsePostDate(dateStr: string): Date | null {
+  const match = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  return new Date(`${match[1]}-${match[2]}-${match[3]}T00:00:00+08:00`);
+}
+
 export function formatPostDate(dateStr: string): string {
-  const match = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const match = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) return dateStr;
   return `${match[1]} 年 ${Number(match[2])} 月 ${Number(match[3])} 日`;
 }
